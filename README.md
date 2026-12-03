@@ -17,6 +17,12 @@ python -m unittest -v
 
 Mantenha a cobertura editorial no JSON e indique o livro procurado. Use `*` em uma obra que cobre todos os livros do seu escopo, informe os livros individualmente para coberturas parciais e use URLs das editoras.
 
+Para refinar os resultados já selecionados por livro e tipo, adicione
+`"pesquisa": "graça"` ao objeto JSON. O termo pode aparecer em qualquer
+parte do título ou da editora e é comparado sem distinguir acentos e
+maiúsculas. O filtro funciona com as saídas JSON e CSV. Omita o campo ou
+use `null` para manter a busca original.
+
 ## Fontes e exemplos
 
 Os exemplos incluem referências bíblicas, perguntas e anotações de demonstração. Consulte o texto e o contexto em uma [tradução publicada pela Sociedade Bíblica do Brasil](https://www.sbb.org.br/traducoes-da-biblia). Para aprofundar, o catálogo da [Nova Bíblia de Estudo Almeida](https://www.sbb.org.br/nova-almeida/biblias-de-estudo/biblia-de-estudo-almeida) e o do [Comentário Bíblico Pentecostal do Novo Testamento, CPAD](https://www.cpad.com.br/comentario-biblico-pentecostal-novo-testamento-/p) ajudam a identificar edições. Registre as páginas verificadas na sua própria consulta.
