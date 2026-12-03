@@ -44,6 +44,14 @@ def run(data):
     livro = chave(data["livro"])
     tipo_informado = data.get("tipo")
     tipo = None if tipo_informado in (None, "") else chave(tipo_informado)
+    pesquisa = data.get("pesquisa")
+    termo = None
+    if pesquisa is not None:
+        if not isinstance(pesquisa, str) or not pesquisa.strip():
+            raise ValueError("O campo pesquisa deve ser um texto não vazio.")
+        termo = chave(pesquisa)
+        if not termo:
+            raise ValueError("O campo pesquisa deve ser um texto não vazio.")
     obras = []
     for item in data["obras"]:
         livros = {chave(nome) for nome in textos(item["livros"])}
@@ -53,6 +61,10 @@ def run(data):
             continue
         registro = {k: texto(item[k]) for k in ("titulo", "editora", "tipo")}
         registro["url"] = url_editora(item["url"])
+        if termo is not None and not any(
+            termo in chave(registro[campo]) for campo in ("titulo", "editora")
+        ):
+            continue
         obras.append(registro)
     obras.sort(key=lambda item: chave(item["titulo"]))
     return {"livro": texto(data["livro"]), "obras": obras, "quantidade": len(obras)}
