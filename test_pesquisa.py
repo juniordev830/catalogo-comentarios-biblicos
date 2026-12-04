@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 
@@ -43,6 +44,50 @@ class PesquisaCliTest(unittest.TestCase):
         saida = json.loads(resultado.stdout)
         self.assertEqual(saida["quantidade"], 2)
         self.assertEqual([item["titulo"] for item in saida["obras"]], ["Graça e verdade", "História"])
+
+    def test_cli_altera_livro_e_termo_sem_editar_catalogo(self):
+        dados = {
+            "livro": "João", "pesquisa": "sem correspondência",
+            "obras": [
+                obra("Graça no ensino", "Editora A", livro="Filipenses"),
+                obra("Graça em João", "Editora B"),
+                obra("Outro tema", "Editora C", livro="Filipenses"),
+            ],
+        }
+        with TemporaryDirectory() as pasta:
+            arquivo = Path(pasta) / "acervo.json"
+            original = json.dumps(dados, ensure_ascii=False).encode("utf-8")
+            arquivo.write_bytes(original)
+            resultado = subprocess.run(
+                [sys.executable, str(ROOT / "app.py"), str(arquivo),
+                 "--livro", "filipenses", "--pesquisa", "GRACA", "--csv"],
+                capture_output=True, check=False, timeout=10,
+            )
+            self.assertEqual(resultado.returncode, 0, resultado.stderr)
+            csv_texto = resultado.stdout.decode("utf-8")
+            self.assertIn("Graça no ensino", csv_texto)
+            self.assertNotIn("Graça em João", csv_texto)
+            self.assertNotIn("Outro tema", csv_texto)
+            self.assertEqual(arquivo.read_bytes(), original)
+
+    def test_cli_aceita_livro_ausente_no_json_quando_passado_por_argumento(self):
+        resultado = self.executar(
+            {"obras": [obra("Panorama", "Editora A", livro="*")]},
+            "--livro", "Filipenses",
+        )
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        dados = json.loads(resultado.stdout)
+        self.assertEqual(dados["livro"], "Filipenses")
+        self.assertEqual(dados["quantidade"], 1)
+
+    def test_cli_valida_opcoes_em_branco(self):
+        dados = {"livro": "João", "obras": [obra("Graça", "Editora A")]}
+        for opcao in ("--livro", "--pesquisa"):
+            with self.subTest(opcao=opcao):
+                resultado = self.executar(dados, opcao, "  ")
+                self.assertEqual(resultado.returncode, 2)
+                self.assertEqual(resultado.stdout, b"")
+                self.assertIn("não vazio".encode(), resultado.stderr)
 
     def test_csv_preserva_cabecalho_sem_resultado(self):
         dados = {"livro": "João", "pesquisa": "ausente", "obras": [obra("Graça", "Editora A")]}
