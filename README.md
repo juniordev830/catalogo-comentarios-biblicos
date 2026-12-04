@@ -23,6 +23,15 @@ parte do título ou da editora e é comparado sem distinguir acentos e
 maiúsculas. O filtro funciona com as saídas JSON e CSV. Omita o campo ou
 use `null` para manter a busca original.
 
+Você também pode reaproveitar o mesmo arquivo para várias consultas sem
+editá-lo. As opções da linha de comando prevalecem sobre os campos do JSON:
+
+```bash
+python app.py exemplo.json --livro Filipenses --pesquisa Pentecostal --csv
+```
+
+Sem essas opções, o catálogo usa os campos do JSON normalmente.
+
 ## Fontes e exemplos
 
 Os exemplos incluem referências bíblicas, perguntas e anotações de demonstração. Consulte o texto e o contexto em uma [tradução publicada pela Sociedade Bíblica do Brasil](https://www.sbb.org.br/traducoes-da-biblia). Para aprofundar, o catálogo da [Nova Bíblia de Estudo Almeida](https://www.sbb.org.br/nova-almeida/biblias-de-estudo/biblia-de-estudo-almeida) e o do [Comentário Bíblico Pentecostal do Novo Testamento, CPAD](https://www.cpad.com.br/comentario-biblico-pentecostal-novo-testamento-/p) ajudam a identificar edições. Registre as páginas verificadas na sua própria consulta.
