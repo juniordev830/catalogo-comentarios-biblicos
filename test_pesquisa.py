@@ -80,6 +80,37 @@ class PesquisaCliTest(unittest.TestCase):
         self.assertEqual(dados["livro"], "Filipenses")
         self.assertEqual(dados["quantidade"], 1)
 
+    def test_tipo_cli_substitui_o_json_e_combina_filtros(self):
+        dados = {
+            "livro": "João", "tipo": "Guia", "pesquisa": "graca",
+            "obras": [
+                obra("Graça em João", "Editora A"),
+                obra("Graça em guia", "Editora B", tipo="Guia"),
+                obra("Graça em Gênesis", "Editora A", livro="Gênesis"),
+                obra("Outro tema", "Editora A"),
+            ],
+        }
+        padrao = self.executar(dados)
+        self.assertEqual(padrao.returncode, 0, padrao.stderr)
+        self.assertEqual([i["titulo"] for i in json.loads(padrao.stdout)["obras"]], ["Graça em guia"])
+
+        filtrado = self.executar(dados, "--tipo", " COMENTARIO ")
+        self.assertEqual(filtrado.returncode, 0, filtrado.stderr)
+        self.assertEqual([i["titulo"] for i in json.loads(filtrado.stdout)["obras"]], ["Graça em João"])
+
+        csv_filtrado = self.executar(dados, "--tipo", "comentario", "--csv")
+        self.assertEqual(csv_filtrado.returncode, 0, csv_filtrado.stderr)
+        linhas = list(csv.reader(io.StringIO(csv_filtrado.stdout.decode("utf-8")), delimiter=";"))
+        self.assertEqual([linha[0] for linha in linhas], ["titulo", "Graça em João"])
+
+    def test_tipo_cli_rejeita_valor_sem_texto(self):
+        for valor in ("", "  ", "\u0301"):
+            with self.subTest(valor=valor):
+                saida = self.executar({"livro": "João", "obras": []}, "--tipo", valor)
+                self.assertEqual(saida.returncode, 2)
+                self.assertEqual(saida.stdout, b"")
+                self.assertIn(b"--tipo", saida.stderr)
+
     def test_cli_valida_opcoes_em_branco(self):
         dados = {"livro": "João", "obras": [obra("Graça", "Editora A")]}
         for opcao in ("--livro", "--pesquisa"):
