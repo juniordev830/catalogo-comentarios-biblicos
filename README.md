@@ -27,7 +27,7 @@ Você também pode reaproveitar o mesmo arquivo para várias consultas sem
 editá-lo. As opções da linha de comando prevalecem sobre os campos do JSON:
 
 ```bash
-python app.py exemplo.json --livro Filipenses --pesquisa Pentecostal --csv
+python app.py exemplo.json --livro Filipenses --tipo comentario --pesquisa Pentecostal --csv
 ```
 
 Sem essas opções, o catálogo usa os campos do JSON normalmente.

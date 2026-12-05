@@ -99,6 +99,7 @@ def main():
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
     parser.add_argument("--csv", action="store_true", help="Exportar o catálogo de obras por livro em CSV")
     parser.add_argument("--livro", help="Usar este livro bíblico no lugar do campo livro do JSON")
+    parser.add_argument("--tipo", help="Filtrar pelo tipo de material, priorizando este valor sobre o JSON")
     parser.add_argument("--pesquisa", help="Buscar no título ou na editora, priorizando este termo sobre o JSON")
     args = parser.parse_args()
 
@@ -117,6 +118,10 @@ def main():
             raise ValueError("A entrada deve ser um objeto JSON.")
         if args.livro is not None:
             data["livro"] = args.livro
+        if args.tipo is not None:
+            if not args.tipo.strip() or not chave(args.tipo):
+                raise ValueError("O argumento --tipo deve ser um texto não vazio.")
+            data["tipo"] = args.tipo
         if args.pesquisa is not None:
             data["pesquisa"] = args.pesquisa
         result = run(data)
