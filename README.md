@@ -32,6 +32,11 @@ python app.py exemplo.json --livro Filipenses --tipo comentario --pesquisa Pente
 
 Sem essas opções, o catálogo usa os campos do JSON normalmente.
 
+Quando cadastros com coberturas diferentes retornam o mesmo título, editora,
+tipo e URL, a obra aparece uma vez na consulta e na planilha. Cadastros com
+URLs ou outros campos diferentes continuam separados, e o arquivo não é
+alterado. Veja o [contrato das linhas idênticas](docs/specs/obras-identicas.md).
+
 Filtros de livro e tipo precisam manter texto depois de ignorar os acentos;
 por exemplo, informar apenas um acento não é um filtro válido. O tipo no
 JSON continua opcional: omita o campo ou passe `null` ou `""` para

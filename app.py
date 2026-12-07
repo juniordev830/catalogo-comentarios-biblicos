@@ -57,6 +57,7 @@ def run(data):
         if not termo:
             raise ValueError("O campo pesquisa deve ser um texto não vazio.")
     obras = []
+    vistas = set()
     for item in data["obras"]:
         livros = {chave(nome) for nome in textos(item["livros"])}
         if livro not in livros and "*" not in livros:
@@ -69,6 +70,10 @@ def run(data):
             termo in chave(registro[campo]) for campo in ("titulo", "editora")
         ):
             continue
+        identidade = tuple(registro[campo] for campo in ("titulo", "editora", "tipo", "url"))
+        if identidade in vistas:
+            continue
+        vistas.add(identidade)
         obras.append(registro)
     obras.sort(key=lambda item: chave(item["titulo"]))
     return {"livro": texto(data["livro"]), "obras": obras, "quantidade": len(obras)}
