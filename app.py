@@ -42,8 +42,12 @@ def run(data):
     if not isinstance(data["obras"], list) or any(not isinstance(item, dict) for item in data["obras"]):
         raise ValueError("O campo obras deve ser uma lista de objetos.")
     livro = chave(data["livro"])
+    if not livro:
+        raise ValueError("O campo livro deve ser um texto não vazio após normalização.")
     tipo_informado = data.get("tipo")
     tipo = None if tipo_informado in (None, "") else chave(tipo_informado)
+    if tipo == "":
+        raise ValueError("O campo tipo deve ser um texto não vazio após normalização.")
     pesquisa = data.get("pesquisa")
     termo = None
     if pesquisa is not None:

@@ -146,3 +146,29 @@ class PesquisaCliTest(unittest.TestCase):
         self.assertEqual(resultado.returncode, 2)
         self.assertEqual(resultado.stdout, b"")
         self.assertIn(b"HTTPS", resultado.stderr)
+
+
+    def test_livro_sem_letra_nao_corresponde_a_obra_geral(self):
+        dados = {"livro": "João", "obras": [obra("Panorama", "Editora A", livro="*")]}
+        for dados_entrada, flags in (
+            ({**dados, "livro": "\u0301"}, ()),
+            (dados, ("--livro", "\u0301", "--csv")),
+        ):
+            with self.subTest(flags=flags):
+                resultado = self.executar(dados_entrada, *flags)
+                self.assertEqual(resultado.returncode, 2, resultado.stderr)
+                self.assertEqual(resultado.stdout, b"")
+                self.assertIn(b"livro", resultado.stderr)
+
+    def test_tipo_json_tem_mesma_validacao_do_filtro_cli(self):
+        dados = {"livro": "João", "obras": [obra("Panorama", "Editora A", livro="*")]}
+        invalido = self.executar({**dados, "tipo": "\u0301"})
+        self.assertEqual(invalido.returncode, 2, invalido.stderr)
+        self.assertEqual(invalido.stdout, b"")
+        self.assertIn(b"tipo", invalido.stderr)
+
+        for tipo in ("", None):
+            with self.subTest(tipo=tipo):
+                sem_filtro = self.executar({**dados, "tipo": tipo})
+                self.assertEqual(sem_filtro.returncode, 0, sem_filtro.stderr)
+                self.assertEqual(json.loads(sem_filtro.stdout)["quantidade"], 1)
