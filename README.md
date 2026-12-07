@@ -32,6 +32,11 @@ python app.py exemplo.json --livro Filipenses --tipo comentario --pesquisa Pente
 
 Sem essas opções, o catálogo usa os campos do JSON normalmente.
 
+Filtros de livro e tipo precisam manter texto depois de ignorar os acentos;
+por exemplo, informar apenas um acento não é um filtro válido. O tipo no
+JSON continua opcional: omita o campo ou passe `null` ou `""` para
+consultar todos os tipos.
+
 ## Fontes e exemplos
 
 Os exemplos incluem referências bíblicas, perguntas e anotações de demonstração. Consulte o texto e o contexto em uma [tradução publicada pela Sociedade Bíblica do Brasil](https://www.sbb.org.br/traducoes-da-biblia). Para aprofundar, o catálogo da [Nova Bíblia de Estudo Almeida](https://www.sbb.org.br/nova-almeida/biblias-de-estudo/biblia-de-estudo-almeida) e o do [Comentário Bíblico Pentecostal do Novo Testamento, CPAD](https://www.cpad.com.br/comentario-biblico-pentecostal-novo-testamento-/p) ajudam a identificar edições. Registre as páginas verificadas na sua própria consulta.
