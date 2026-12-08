@@ -39,6 +39,36 @@ def url_editora(value):
     return endereco
 
 
+def campo_da_obra(item, campo, validar, *, numero=None):
+    try:
+        return validar(item[campo])
+    except (KeyError, ValueError):
+        if numero is None:
+            raise
+        raise ValueError(f"Obra {numero}: campo {campo} ausente ou inválido.") from None
+
+
+def registro_da_obra(item, *, numero=None):
+    registro = {
+        campo: campo_da_obra(item, campo, texto, numero=numero)
+        for campo in ("titulo", "editora", "tipo")
+    }
+    registro["url"] = campo_da_obra(item, "url", url_editora, numero=numero)
+    return registro
+
+
+def validar_catalogo(data):
+    obras = data.get("obras")
+    if not isinstance(obras, list):
+        raise ValueError("O campo obras deve ser uma lista de objetos.")
+    for numero, item in enumerate(obras, start=1):
+        if not isinstance(item, dict):
+            raise ValueError(f"Obra {numero}: a ficha deve ser um objeto.")
+        campo_da_obra(item, "livros", textos, numero=numero)
+        registro_da_obra(item, numero=numero)
+    return {"obras_validadas": len(obras)}
+
+
 def run(data):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
@@ -62,13 +92,12 @@ def run(data):
     obras = []
     vistas = set()
     for item in data["obras"]:
-        livros = {chave(nome) for nome in textos(item["livros"])}
+        livros = {chave(nome) for nome in campo_da_obra(item, "livros", textos)}
         if livro not in livros and "*" not in livros:
             continue
         if tipo is not None and tipo != chave(item["tipo"]):
             continue
-        registro = {k: texto(item[k]) for k in ("titulo", "editora", "tipo")}
-        registro["url"] = url_editora(item["url"])
+        registro = registro_da_obra(item)
         if termo is not None and not any(
             termo in chave(registro[campo]) for campo in ("titulo", "editora")
         ):
@@ -84,17 +113,19 @@ def run(data):
 
 import argparse
 from contextlib import nullcontext
+from functools import partial
 import sys
 from relatorio_csv import escrever_csv
 import json
 from pathlib import Path
 
 
-def objeto_sem_campos_repetidos(pares):
+def objeto_sem_campos_repetidos(pares, *, exibir_chave=True):
     objeto = {}
     for chave, valor in pares:
         if chave in objeto:
-            raise ValueError(f"Campo JSON repetido: {chave!r}.")
+            detalhe = f": {chave!r}" if exibir_chave else ""
+            raise ValueError(f"Campo JSON repetido{detalhe}.")
         objeto[chave] = valor
     return objeto
 
@@ -113,7 +144,10 @@ def main():
     parser.add_argument("--livro", help="Usar este livro bíblico no lugar do campo livro do JSON")
     parser.add_argument("--tipo", help="Filtrar pelo tipo de material, priorizando este valor sobre o JSON")
     parser.add_argument("--pesquisa", help="Buscar no título ou na editora, priorizando este termo sobre o JSON")
+    parser.add_argument("--validar", action="store_true", help="Validar todas as obras, sem exibir fichas")
     args = parser.parse_args()
+    if args.validar and (args.csv or any(filtro is not None for filtro in (args.livro, args.tipo, args.pesquisa))):
+        parser.error("Com --validar, não combine filtros da CLI ou --csv.")
 
     try:
         entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
@@ -123,7 +157,7 @@ def main():
             raise ValueError("JSON excede o limite de 1 MB.")
         data = json.loads(
             raw.decode("utf-8-sig"),
-                object_pairs_hook=objeto_sem_campos_repetidos,
+                object_pairs_hook=partial(objeto_sem_campos_repetidos, exibir_chave=not args.validar),
                 parse_constant=rejeitar_constante_json,
             )
         if not isinstance(data, dict):
@@ -136,10 +170,14 @@ def main():
             data["tipo"] = args.tipo
         if args.pesquisa is not None:
             data["pesquisa"] = args.pesquisa
-        result = run(data)
+        result = validar_catalogo(data) if args.validar else run(data)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
-    except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
+    except (UnicodeError, OSError) as exc:
+        if args.validar:
+            parser.exit(2, "Não foi possível ler a entrada como UTF-8.\n")
+        parser.exit(2, f"Erro nos dados ou na execução: {exc}\n")
+    except (KeyError, TypeError, ValueError) as exc:
         parser.exit(2, f"Erro nos dados ou na execução: {exc}\n")
 
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
