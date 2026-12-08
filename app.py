@@ -1,12 +1,15 @@
 'Encontre edições e obras de referência por livro bíblico e tipo de material.'
 
 
+from re import search
 from unicodedata import combining, normalize
 
 
 def texto(value):
     if not isinstance(value, str) or not value.strip():
         raise ValueError("Use texto não vazio.")
+    if search(r"[\ud800-\udfff]", value):
+        raise ValueError("O texto contém um caractere Unicode incompleto.")
     return value.strip()
 
 
