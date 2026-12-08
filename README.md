@@ -61,3 +61,13 @@ cat exemplo.json | python app.py -
 Como indexar uma obra que cobre vários livros sem repeti-la nos resultados? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
 
 Mantido por [João Junior](https://github.com/juniordev830).
+
+
+## Validar o catálogo inteiro
+
+Execute `python app.py catalogo.json --validar` para conferir as fichas antes de
+fazer consultas. O comando ignora os filtros do JSON e aceita um arquivo só
+com a lista `obras`. Em caso de sucesso, imprime apenas `obras_validadas`, sem
+mostrar as fichas. Em caso de erro, informa a posição da primeira ficha inválida
+e o campo, quando aplicável, sem imprimir seu valor. A validação não altera o
+arquivo nem consulta as URLs e não se combina com filtros da CLI ou `--csv`.
