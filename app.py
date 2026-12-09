@@ -64,7 +64,9 @@ def validar_catalogo(data):
     for numero, item in enumerate(obras, start=1):
         if not isinstance(item, dict):
             raise ValueError(f"Obra {numero}: a ficha deve ser um objeto.")
-        campo_da_obra(item, "livros", textos, numero=numero)
+        livros = campo_da_obra(item, "livros", textos, numero=numero)
+        if any(not chave(nome) for nome in livros):
+            raise ValueError(f"Obra {numero}: campo livros contém nome vazio após normalização.")
         registro_da_obra(item, numero=numero)
     return {"obras_validadas": len(obras)}
 

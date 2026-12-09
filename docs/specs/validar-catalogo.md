@@ -9,4 +9,7 @@
   mesmo se houver repetidas. Lista vazia vale zero.
 - Erro: código 2, stdout vazio. Erro de ficha identifica a posição
   (começando em 1) e o campo conhecido, sem reproduzir valores.
+- Uma entrada individual de `livros` não pode ficar vazia após a mesma
+  normalização usada pela consulta. A lista vazia e o marcador `*`
+  continuam válidos.
 - A consulta normal mantém filtragem, validações, ordenação e formatos.
