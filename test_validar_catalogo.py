@@ -83,3 +83,23 @@ class ValidarCatalogoCliTest(unittest.TestCase):
                 self.assertEqual(resultado.returncode, 2)
                 self.assertEqual(resultado.stdout, b"")
                 self.assertIn("não combine".encode(), resultado.stderr)
+
+    def test_detecta_cobertura_que_desaparece_ao_normalizar(self):
+        for livros in (["\u0301"], ["Livro B", "\u0301\u0300"]):
+            with self.subTest(total=len(livros)):
+                dados = dict(livro="Livro A", obras=[OBRA, dict(OBRA, livros=livros)])
+                consulta = self.executar(dados)
+                self.assertEqual(consulta.returncode, 0, consulta.stderr)
+                self.assertEqual(json.loads(consulta.stdout)["quantidade"], 1)
+                resultado = self.executar(dados, "--validar")
+                self.assertEqual(resultado.returncode, 2)
+                self.assertEqual(resultado.stdout, b"")
+                self.assertIn(b"Obra 2: campo livros", resultado.stderr)
+                self.assertNotIn("\u0301".encode(), resultado.stderr)
+                self.assertNotIn(b"Livro B", resultado.stderr)
+
+    def test_aceita_cobertura_geral_vazia_e_nomes_com_acentos(self):
+        obras = [dict(OBRA, livros=livros) for livros in (["*"], [], ["Lívro A"])]
+        resultado = self.executar(dict(obras=obras), "--validar")
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertEqual(json.loads(resultado.stdout), {"obras_validadas": 3})
