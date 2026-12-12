@@ -32,6 +32,15 @@ python app.py exemplo.json --livro Filipenses --tipo comentario --pesquisa Pente
 
 Sem essas opções, o catálogo usa os campos do JSON normalmente.
 
+Os resultados são ordenados por título. Em JSON ou em CSV, use
+`--ordenar editora` para reunir lado a lado as obras da mesma editora;
+o título desempata. A comparação ignora acentos e maiúsculas, sem mudar
+os nomes exibidos nem o catálogo de origem. Exemplo:
+
+```bash
+python app.py exemplo.json --ordenar editora --csv
+```
+
 Quando cadastros com coberturas diferentes retornam o mesmo título, editora,
 tipo e URL, a obra aparece uma vez na consulta e na planilha. Cadastros com
 URLs ou outros campos diferentes continuam separados, e o arquivo não é
@@ -70,4 +79,4 @@ fazer consultas. O comando ignora os filtros do JSON e aceita um arquivo só
 com a lista `obras`. Em caso de sucesso, imprime apenas `obras_validadas`, sem
 mostrar as fichas. Em caso de erro, informa a posição da primeira ficha inválida
 e o campo, quando aplicável, sem imprimir seu valor. A validação não altera o
-arquivo nem consulta as URLs e não se combina com filtros da CLI ou `--csv`.
+arquivo nem consulta as URLs e não se combina com filtros da CLI, `--ordenar` ou `--csv`.
