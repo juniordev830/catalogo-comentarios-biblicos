@@ -71,7 +71,7 @@ def validar_catalogo(data):
     return {"obras_validadas": len(obras)}
 
 
-def run(data):
+def run(data, *, ordenar="titulo"):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
     if not isinstance(data["obras"], list) or any(not isinstance(item, dict) for item in data["obras"]):
@@ -109,7 +109,10 @@ def run(data):
             continue
         vistas.add(identidade)
         obras.append(registro)
-    obras.sort(key=lambda item: chave(item["titulo"]))
+    if ordenar == "editora":
+        obras.sort(key=lambda item: (chave(item["editora"]), chave(item["titulo"])))
+    else:
+        obras.sort(key=lambda item: chave(item["titulo"]))
     return {"livro": texto(data["livro"]), "obras": obras, "quantidade": len(obras)}
 
 
@@ -146,8 +149,12 @@ def main():
     parser.add_argument("--livro", help="Usar este livro bíblico no lugar do campo livro do JSON")
     parser.add_argument("--tipo", help="Filtrar pelo tipo de material, priorizando este valor sobre o JSON")
     parser.add_argument("--pesquisa", help="Buscar no título ou na editora, priorizando este termo sobre o JSON")
+    parser.add_argument("--ordenar", choices=("titulo", "editora"),
+                        help="Ordenar os resultados por título (padrão) ou por editora")
     parser.add_argument("--validar", action="store_true", help="Validar todas as obras, sem exibir fichas")
     args = parser.parse_args()
+    if args.validar and args.ordenar is not None:
+        parser.error("Com --validar, não use --ordenar.")
     if args.validar and (args.csv or any(filtro is not None for filtro in (args.livro, args.tipo, args.pesquisa))):
         parser.error("Com --validar, não combine filtros da CLI ou --csv.")
 
@@ -172,7 +179,7 @@ def main():
             data["tipo"] = args.tipo
         if args.pesquisa is not None:
             data["pesquisa"] = args.pesquisa
-        result = validar_catalogo(data) if args.validar else run(data)
+        result = validar_catalogo(data) if args.validar else run(data, ordenar=args.ordenar or "titulo")
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (UnicodeError, OSError) as exc:
