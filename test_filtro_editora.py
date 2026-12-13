@@ -11,7 +11,7 @@ APP = Path(__file__).resolve().with_name("app.py")
 
 
 class FiltroEditoraCliTest(unittest.TestCase):
-    def consultar(self, *opcoes):
+    def consultar(self, *opcoes, tipo=None):
         registros = [
             ("Graça em João", "Álfa", "comentário", "João"),
             ("Graça em Atos", "ALFA", "comentário", "Atos"),
@@ -26,7 +26,7 @@ class FiltroEditoraCliTest(unittest.TestCase):
         ]
         return subprocess.run(
             [sys.executable, str(APP), "-", *opcoes],
-            input=json.dumps({"livro": "João", "obras": obras}),
+            input=json.dumps({"livro": "João", "tipo": tipo, "obras": obras}),
             capture_output=True, encoding="utf-8",
         )
 
@@ -60,3 +60,25 @@ class FiltroEditoraCliTest(unittest.TestCase):
                 self.assertEqual(result.stdout, "")
                 self.assertNotIn("Traceback", result.stderr)
                 self.assertIn("--editora" if len(opcoes) == 2 else "--validar", result.stderr)
+
+    def test_todos_os_tipos_ignora_o_tipo_fixado_sem_ignorar_editora_ou_livro(self):
+        opcoes = ("--editora", "alfa")
+        padrao = self.consultar(*opcoes, tipo="comentario")
+        self.assertEqual(padrao.returncode, 0, padrao.stderr)
+        self.assertEqual(json.loads(padrao.stdout)["quantidade"], 2)
+        for formato in [(), ("--csv",)]:
+            with self.subTest(formato=formato):
+                result = self.consultar(*opcoes, "--todos-os-tipos", *formato, tipo="comentario")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                obras = (list(csv.DictReader(StringIO(result.stdout), delimiter=";"))
+                         if formato else json.loads(result.stdout)["obras"])
+                self.assertEqual([obj["titulo"] for obj in obras],
+                                 ["Graça em João", "Graça em todas as cartas", "História"])
+
+    def test_todos_os_tipos_nao_combina_com_tipo_nem_validacao(self):
+        for opcoes in (("--tipo", "atlas"), ("--validar",)):
+            with self.subTest(opcoes=opcoes):
+                result = self.consultar("--todos-os-tipos", *opcoes)
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, "")
+                self.assertIn(opcoes[0], result.stderr)
