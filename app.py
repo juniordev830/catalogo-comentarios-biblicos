@@ -157,7 +157,9 @@ def main():
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
     parser.add_argument("--csv", action="store_true", help="Exportar o catálogo de obras por livro em CSV")
     parser.add_argument("--livro", help="Usar este livro bíblico no lugar do campo livro do JSON")
-    parser.add_argument("--tipo", help="Filtrar pelo tipo de material, priorizando este valor sobre o JSON")
+    tipos = parser.add_mutually_exclusive_group()
+    tipos.add_argument("--tipo", help="Filtrar pelo tipo de material, priorizando este valor sobre o JSON")
+    tipos.add_argument("--todos-os-tipos", action="store_true", help="Ignorar o filtro tipo do JSON nesta consulta")
     parser.add_argument("--pesquisa", help="Buscar no título ou na editora, priorizando este termo sobre o JSON")
     parser.add_argument("--editora", help="Selecionar uma editora pelo nome completo")
     parser.add_argument("--ordenar", choices=("titulo", "editora"),
@@ -166,7 +168,8 @@ def main():
     args = parser.parse_args()
     if args.validar and args.ordenar is not None:
         parser.error("Com --validar, não use --ordenar.")
-    if args.validar and (args.csv or any(filtro is not None for filtro in (args.livro, args.tipo, args.pesquisa, args.editora))):
+    if args.validar and (args.csv or args.todos_os_tipos
+                         or any(filtro is not None for filtro in (args.livro, args.tipo, args.pesquisa, args.editora))):
         parser.error("Com --validar, não combine filtros da CLI ou --csv.")
 
     try:
@@ -188,6 +191,8 @@ def main():
             if not args.tipo.strip() or not chave(args.tipo):
                 raise ValueError("O argumento --tipo deve ser um texto não vazio.")
             data["tipo"] = args.tipo
+        elif args.todos_os_tipos:
+            data["tipo"] = None
         if args.pesquisa is not None:
             data["pesquisa"] = args.pesquisa
         result = validar_catalogo(data) if args.validar else run(data, ordenar=args.ordenar or "titulo", editora=args.editora)

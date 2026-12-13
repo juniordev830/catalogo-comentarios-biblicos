@@ -30,7 +30,14 @@ editá-lo. As opções da linha de comando prevalecem sobre os campos do JSON:
 python app.py exemplo.json --livro Filipenses --tipo comentario --pesquisa Pentecostal --csv
 ```
 
-Sem essas opções, o catálogo usa os campos do JSON normalmente.
+Sem essas opções, o catálogo usa os campos do JSON normalmente. Se ele já
+indica um tipo, use `--todos-os-tipos` para consultar todos nesta execução,
+sem editar o arquivo. Os demais filtros continuam valendo em JSON e CSV.
+A opção não pode ser usada junto com `--tipo` nem `--validar`.
+
+```bash
+python app.py exemplo.json --todos-os-tipos --livro Filipenses --csv
+```
 
 Para listar obras de **uma única editora**, use `--editora NOME` com o
 nome completo, sem distinção entre acentos e maiúsculas. Ao contrário de
