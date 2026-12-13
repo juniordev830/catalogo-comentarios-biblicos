@@ -71,7 +71,7 @@ def validar_catalogo(data):
     return {"obras_validadas": len(obras)}
 
 
-def run(data, *, ordenar="titulo"):
+def run(data, *, ordenar="titulo", editora=None):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
     if not isinstance(data["obras"], list) or any(not isinstance(item, dict) for item in data["obras"]):
@@ -91,6 +91,14 @@ def run(data, *, ordenar="titulo"):
         termo = chave(pesquisa)
         if not termo:
             raise ValueError("O campo pesquisa deve ser um texto não vazio.")
+    editora_alvo = None
+    if editora is not None:
+        try:
+            editora_alvo = chave(editora)
+        except ValueError:
+            editora_alvo = ""
+        if not editora_alvo:
+            raise ValueError("O argumento --editora deve ser um texto não vazio.")
     obras = []
     vistas = set()
     for item in data["obras"]:
@@ -100,6 +108,8 @@ def run(data, *, ordenar="titulo"):
         if tipo is not None and tipo != chave(item["tipo"]):
             continue
         registro = registro_da_obra(item)
+        if editora_alvo is not None and chave(registro["editora"]) != editora_alvo:
+            continue
         if termo is not None and not any(
             termo in chave(registro[campo]) for campo in ("titulo", "editora")
         ):
@@ -149,13 +159,14 @@ def main():
     parser.add_argument("--livro", help="Usar este livro bíblico no lugar do campo livro do JSON")
     parser.add_argument("--tipo", help="Filtrar pelo tipo de material, priorizando este valor sobre o JSON")
     parser.add_argument("--pesquisa", help="Buscar no título ou na editora, priorizando este termo sobre o JSON")
+    parser.add_argument("--editora", help="Selecionar uma editora pelo nome completo")
     parser.add_argument("--ordenar", choices=("titulo", "editora"),
                         help="Ordenar os resultados por título (padrão) ou por editora")
     parser.add_argument("--validar", action="store_true", help="Validar todas as obras, sem exibir fichas")
     args = parser.parse_args()
     if args.validar and args.ordenar is not None:
         parser.error("Com --validar, não use --ordenar.")
-    if args.validar and (args.csv or any(filtro is not None for filtro in (args.livro, args.tipo, args.pesquisa))):
+    if args.validar and (args.csv or any(filtro is not None for filtro in (args.livro, args.tipo, args.pesquisa, args.editora))):
         parser.error("Com --validar, não combine filtros da CLI ou --csv.")
 
     try:
@@ -179,7 +190,7 @@ def main():
             data["tipo"] = args.tipo
         if args.pesquisa is not None:
             data["pesquisa"] = args.pesquisa
-        result = validar_catalogo(data) if args.validar else run(data, ordenar=args.ordenar or "titulo")
+        result = validar_catalogo(data) if args.validar else run(data, ordenar=args.ordenar or "titulo", editora=args.editora)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (UnicodeError, OSError) as exc:

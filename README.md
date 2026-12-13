@@ -32,6 +32,15 @@ python app.py exemplo.json --livro Filipenses --tipo comentario --pesquisa Pente
 
 Sem essas opções, o catálogo usa os campos do JSON normalmente.
 
+Para listar obras de **uma única editora**, use `--editora NOME` com o
+nome completo, sem distinção entre acentos e maiúsculas. Ao contrário de
+`--pesquisa`, o filtro não procura no título nem aceita partes do nome.
+Ele combina com livro, tipo e pesquisa, tanto em JSON quanto em CSV.
+
+```bash
+python app.py exemplo.json --editora CPAD --csv
+```
+
 Os resultados são ordenados por título. Em JSON ou em CSV, use
 `--ordenar editora` para reunir lado a lado as obras da mesma editora;
 o título desempata. A comparação ignora acentos e maiúsculas, sem mudar
