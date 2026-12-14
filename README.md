@@ -15,7 +15,7 @@ python -m unittest -v
 
 ## Uso
 
-Mantenha a cobertura editorial no JSON e indique o livro procurado. Use `*` em uma obra que cobre todos os livros do seu escopo, informe os livros individualmente para coberturas parciais e use URLs das editoras.
+Mantenha a cobertura editorial no JSON e indique o livro procurado. Use `*` em uma obra que cobre todos os livros do seu escopo, informe os livros individualmente para coberturas parciais e use URLs das editoras. Use `--livro-explicito` para listar apenas obras que mencionam o livro na cobertura, em JSON ou CSV. Uma obra indicada só com `*` fica de fora; se ela também listar o livro, continua no resultado. Sem a opção, a cobertura geral continua valendo.
 
 Para refinar os resultados já selecionados por livro e tipo, adicione
 `"pesquisa": "graça"` ao objeto JSON. O termo pode aparecer em qualquer

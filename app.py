@@ -71,7 +71,7 @@ def validar_catalogo(data):
     return {"obras_validadas": len(obras)}
 
 
-def run(data, *, ordenar="titulo", editora=None):
+def run(data, *, ordenar="titulo", editora=None, livro_explicito=False):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
     if not isinstance(data["obras"], list) or any(not isinstance(item, dict) for item in data["obras"]):
@@ -79,6 +79,8 @@ def run(data, *, ordenar="titulo", editora=None):
     livro = chave(data["livro"])
     if not livro:
         raise ValueError("O campo livro deve ser um texto não vazio após normalização.")
+    if livro_explicito and livro == "*":
+        raise ValueError("--livro-explicito exige o nome de um livro, não o coringa *.")
     tipo_informado = data.get("tipo")
     tipo = None if tipo_informado in (None, "") else chave(tipo_informado)
     if tipo == "":
@@ -103,7 +105,7 @@ def run(data, *, ordenar="titulo", editora=None):
     vistas = set()
     for item in data["obras"]:
         livros = {chave(nome) for nome in campo_da_obra(item, "livros", textos)}
-        if livro not in livros and "*" not in livros:
+        if livro not in livros and (livro_explicito or "*" not in livros):
             continue
         if tipo is not None and tipo != chave(item["tipo"]):
             continue
@@ -157,6 +159,8 @@ def main():
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
     parser.add_argument("--csv", action="store_true", help="Exportar o catálogo de obras por livro em CSV")
     parser.add_argument("--livro", help="Usar este livro bíblico no lugar do campo livro do JSON")
+    parser.add_argument("--livro-explicito", action="store_true",
+                        help="Exigir que a obra liste o livro; não incluir apenas pela cobertura *")
     tipos = parser.add_mutually_exclusive_group()
     tipos.add_argument("--tipo", help="Filtrar pelo tipo de material, priorizando este valor sobre o JSON")
     tipos.add_argument("--todos-os-tipos", action="store_true", help="Ignorar o filtro tipo do JSON nesta consulta")
@@ -168,7 +172,7 @@ def main():
     args = parser.parse_args()
     if args.validar and args.ordenar is not None:
         parser.error("Com --validar, não use --ordenar.")
-    if args.validar and (args.csv or args.todos_os_tipos
+    if args.validar and (args.csv or args.todos_os_tipos or args.livro_explicito
                          or any(filtro is not None for filtro in (args.livro, args.tipo, args.pesquisa, args.editora))):
         parser.error("Com --validar, não combine filtros da CLI ou --csv.")
 
@@ -195,7 +199,10 @@ def main():
             data["tipo"] = None
         if args.pesquisa is not None:
             data["pesquisa"] = args.pesquisa
-        result = validar_catalogo(data) if args.validar else run(data, ordenar=args.ordenar or "titulo", editora=args.editora)
+        result = validar_catalogo(data) if args.validar else run(
+            data, ordenar=args.ordenar or "titulo", editora=args.editora,
+            livro_explicito=args.livro_explicito,
+        )
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (UnicodeError, OSError) as exc:
