@@ -71,6 +71,13 @@ consultar todos os tipos.
 
 Os exemplos incluem referências bíblicas, perguntas e anotações de demonstração. Consulte o texto e o contexto em uma [tradução publicada pela Sociedade Bíblica do Brasil](https://www.sbb.org.br/traducoes-da-biblia). Para aprofundar, o catálogo da [Nova Bíblia de Estudo Almeida](https://www.sbb.org.br/nova-almeida/biblias-de-estudo/biblia-de-estudo-almeida) e o do [Comentário Bíblico Pentecostal do Novo Testamento, CPAD](https://www.cpad.com.br/comentario-biblico-pentecostal-novo-testamento-/p) ajudam a identificar edições. Registre as páginas verificadas na sua própria consulta.
 
+## Contar resultados sem exibir as fichas
+
+Use `python app.py exemplo.json --livro João --contagem` para obter apenas
+`{"quantidade": N}` em JSON, sem título, editora, tipo ou URL. A contagem vem
+depois dos filtros e da remoção de obras idênticas; se nenhuma corresponder,
+o resultado é zero. Não combine `--contagem` com `--csv` ou `--validar`.
+
 ## Exportação para planilha
 
 Use `python app.py exemplo.json --csv > relatorio.csv` para exportar o catálogo de obras por livro. O CSV usa ponto e vírgula, conserva a ordem do relatório e inclui o cabeçalho mesmo quando a seleção está vazia. O JSON continua sendo a saída padrão.

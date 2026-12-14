@@ -168,8 +168,11 @@ def main():
     parser.add_argument("--editora", help="Selecionar uma editora pelo nome completo")
     parser.add_argument("--ordenar", choices=("titulo", "editora"),
                         help="Ordenar os resultados por título (padrão) ou por editora")
+    parser.add_argument("--contagem", action="store_true", help="Exibir somente a quantidade de obras encontradas")
     parser.add_argument("--validar", action="store_true", help="Validar todas as obras, sem exibir fichas")
     args = parser.parse_args()
+    if args.contagem and (args.csv or args.validar):
+        parser.error("Não combine --contagem com --csv ou --validar.")
     if args.validar and args.ordenar is not None:
         parser.error("Com --validar, não use --ordenar.")
     if args.validar and (args.csv or args.todos_os_tipos or args.livro_explicito
@@ -216,6 +219,8 @@ def main():
     if args.csv:
         escrever_csv(result, sys.stdout)
     else:
+        if args.contagem:
+            result = {"quantidade": result["quantidade"]}
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
 
 
