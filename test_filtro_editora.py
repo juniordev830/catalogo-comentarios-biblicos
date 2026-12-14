@@ -82,3 +82,39 @@ class FiltroEditoraCliTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 2)
                 self.assertEqual(result.stdout, "")
                 self.assertIn(opcoes[0], result.stderr)
+
+    def test_exige_livro_explicito_sem_incluir_apenas_coringa(self):
+        opcoes = ("--editora", "alfa", "--tipo", "comentario", "--livro-explicito")
+        for formato in [(), ("--csv",)]:
+            with self.subTest(formato=formato):
+                result = self.consultar(*opcoes, *formato)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                obras = (list(csv.DictReader(StringIO(result.stdout), delimiter=";"))
+                         if formato else json.loads(result.stdout)["obras"])
+                self.assertEqual([obra["titulo"] for obra in obras], ["Graça em João"])
+        conflict = self.consultar("--validar", "--livro-explicito")
+        self.assertEqual(conflict.returncode, 2)
+        self.assertIn("--validar", conflict.stderr)
+        self.assertEqual(conflict.stdout, "")
+
+    def test_livro_explicitamente_listado_conta_ainda_que_tenha_coringa(self):
+        base = dict(editora="Editora Fictícia", tipo="comentário")
+        data = {"livro": "João", "obras": [
+            dict(base, titulo="Ambos", livros=["*", "JOAO"], url="https://example.org/a"),
+            dict(base, titulo="Geral", livros=["*"], url="https://example.org/b"),
+        ]}
+        result = subprocess.run(
+            [sys.executable, str(APP), "-", "--livro-explicito"],
+            input=json.dumps(data), capture_output=True, encoding="utf-8", timeout=10,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([obra["titulo"] for obra in json.loads(result.stdout)["obras"]], ["Ambos"])
+
+    def test_coringa_na_consulta_nao_conta_como_livro_explicito(self):
+        default = self.consultar("--livro", "*")
+        self.assertEqual(default.returncode, 0, default.stderr)
+        self.assertEqual(json.loads(default.stdout)["quantidade"], 1)
+        explicit = self.consultar("--livro", "*", "--livro-explicito")
+        self.assertEqual(explicit.returncode, 2)
+        self.assertEqual(explicit.stdout, "")
+        self.assertIn("--livro-explicito", explicit.stderr)
