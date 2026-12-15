@@ -168,9 +168,18 @@ def main():
     parser.add_argument("--editora", help="Selecionar uma editora pelo nome completo")
     parser.add_argument("--ordenar", choices=("titulo", "editora"),
                         help="Ordenar os resultados por título (padrão) ou por editora")
+    parser.add_argument("--pagina", type=int, help="Página da consulta, a partir de 1")
+    parser.add_argument("--limite", type=int, help="Obras por página, de 1 a 1000 (padrão: 50 ao paginar)")
     parser.add_argument("--contagem", action="store_true", help="Exibir somente a quantidade de obras encontradas")
     parser.add_argument("--validar", action="store_true", help="Validar todas as obras, sem exibir fichas")
     args = parser.parse_args()
+    paginar = args.pagina is not None or args.limite is not None
+    pagina = 1 if args.pagina is None else args.pagina
+    limite = 50 if args.limite is None else args.limite
+    if not 1 <= pagina <= 100_000 or not 1 <= limite <= 1000:
+        parser.error("Use --pagina de 1 a 100000 e --limite de 1 a 1000.")
+    if paginar and (args.contagem or args.validar):
+        parser.error("Não use --pagina ou --limite com --contagem ou --validar.")
     if args.contagem and (args.csv or args.validar):
         parser.error("Não combine --contagem com --csv ou --validar.")
     if args.validar and args.ordenar is not None:
@@ -215,6 +224,10 @@ def main():
     except (KeyError, TypeError, ValueError) as exc:
         parser.exit(2, f"Erro nos dados ou na execução: {exc}\n")
 
+    if paginar:
+        inicio = (pagina - 1) * limite
+        result["obras"] = result["obras"][inicio:inicio + limite]
+        result["quantidade"] = len(result["obras"])
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if args.csv:
         escrever_csv(result, sys.stdout)
