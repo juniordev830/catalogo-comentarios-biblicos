@@ -73,6 +73,12 @@ Os exemplos incluem referências bíblicas, perguntas e anotações de demonstra
 
 ## Contar resultados sem exibir as fichas
 
+Use `--pagina 2 --limite 20` para obter a segunda página em JSON ou CSV.
+A paginação vem depois dos filtros, da remoção de duplicatas e da ordenação.
+Ao paginar, o JSON informa em `quantidade` apenas o tamanho da página; para
+o total da seleção, use `--contagem` em uma consulta separada. Ao informar só
+`--pagina`, o limite é 50; ao informar só `--limite`, a página é a primeira.
+
 Use `python app.py exemplo.json --livro João --contagem` para obter apenas
 `{"quantidade": N}` em JSON, sem título, editora, tipo ou URL. A contagem vem
 depois dos filtros e da remoção de obras idênticas; se nenhuma corresponder,
