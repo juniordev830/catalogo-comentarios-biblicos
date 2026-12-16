@@ -84,6 +84,21 @@ Use `python app.py exemplo.json --livro João --contagem` para obter apenas
 depois dos filtros e da remoção de obras idênticas; se nenhuma corresponder,
 o resultado é zero. Não combine `--contagem` com `--csv` ou `--validar`.
 
+## Resumir obras por tipo
+
+```bash
+python app.py exemplo.json --todos-os-tipos --resumo-tipos
+```
+
+No exemplo, a saída equivale a
+`{"quantidade": 2, "por_tipo": {"biblia de estudo": 1, "comentario": 1}}`.
+O resumo aplica os filtros e remove fichas idênticas antes de contar. Os tipos
+são agrupados sem distinção entre maiúsculas e acentos; o relatório não exibe
+títulos, editoras ou URLs e não altera o catálogo. Sem resultados, retorna
+`{"quantidade": 0, "por_tipo": {}}`. Use `--todos-os-tipos` para ignorar o
+tipo padrão da entrada. Não combine com `--csv`, `--contagem`, `--validar`,
+`--pagina` ou `--limite`.
+
 ## Exportação para planilha
 
 Use `python app.py exemplo.json --csv > relatorio.csv` para exportar o catálogo de obras por livro. O CSV usa ponto e vírgula, conserva a ordem do relatório e inclui o cabeçalho mesmo quando a seleção está vazia. O JSON continua sendo a saída padrão.

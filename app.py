@@ -129,6 +129,7 @@ def run(data, *, ordenar="titulo", editora=None, livro_explicito=False):
 
 
 import argparse
+from collections import Counter
 from contextlib import nullcontext
 from functools import partial
 import sys
@@ -171,6 +172,8 @@ def main():
     parser.add_argument("--pagina", type=int, help="Página da consulta, a partir de 1")
     parser.add_argument("--limite", type=int, help="Obras por página, de 1 a 1000 (padrão: 50 ao paginar)")
     parser.add_argument("--contagem", action="store_true", help="Exibir somente a quantidade de obras encontradas")
+    parser.add_argument("--resumo-tipos", action="store_true",
+                        help="Contar as obras encontradas por tipo, sem exibir as fichas")
     parser.add_argument("--validar", action="store_true", help="Validar todas as obras, sem exibir fichas")
     args = parser.parse_args()
     paginar = args.pagina is not None or args.limite is not None
@@ -180,6 +183,8 @@ def main():
         parser.error("Use --pagina de 1 a 100000 e --limite de 1 a 1000.")
     if paginar and (args.contagem or args.validar):
         parser.error("Não use --pagina ou --limite com --contagem ou --validar.")
+    if args.resumo_tipos and (paginar or args.csv or args.contagem or args.validar):
+        parser.error("Não combine --resumo-tipos com paginação, --csv, --contagem ou --validar.")
     if args.contagem and (args.csv or args.validar):
         parser.error("Não combine --contagem com --csv ou --validar.")
     if args.validar and args.ordenar is not None:
@@ -234,6 +239,9 @@ def main():
     else:
         if args.contagem:
             result = {"quantidade": result["quantidade"]}
+        elif args.resumo_tipos:
+            contagens = Counter(chave(obra["tipo"]) or obra["tipo"] for obra in result["obras"])
+            result = {"quantidade": result["quantidade"], "por_tipo": dict(sorted(contagens.items()))}
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
 
 
