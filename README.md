@@ -13,6 +13,24 @@ python app.py exemplo.json
 python -m unittest -v
 ```
 
+## Como o catálogo funciona
+
+```mermaid
+flowchart TD
+    entrada["JSON local ou entrada padrão"] --> leitura["app.py: lê o JSON e confere a estrutura"]
+    leitura --> validar["Validação de todas as fichas"]
+    validar --> diagnostico["Total validado ou erro"]
+    leitura --> consulta["Consulta: filtros, deduplicação e ordenação"]
+    consulta --> resumo["Contagem total ou resumo por tipo"]
+    consulta --> pagina["Listagem, com paginação opcional"]
+    pagina --> saida["JSON ou CSV"]
+```
+
+O [programa](app.py) lê a entrada sem alterar o arquivo nem consultar a internet.
+A validação é independente dos filtros da consulta. As contagens usam a seleção
+já filtrada e sem fichas idênticas; a paginação só se aplica à listagem.
+O [exportador CSV](relatorio_csv.py) recebe essa mesma listagem.
+
 ## Uso
 
 Mantenha a cobertura editorial no JSON e indique o livro procurado. Use `*` em uma obra que cobre todos os livros do seu escopo, informe os livros individualmente para coberturas parciais e use URLs das editoras. Use `--livro-explicito` para listar apenas obras que mencionam o livro na cobertura, em JSON ou CSV. Uma obra indicada só com `*` fica de fora; se ela também listar o livro, continua no resultado. Sem a opção, a cobertura geral continua valendo.
