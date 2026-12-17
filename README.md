@@ -17,13 +17,39 @@ python -m unittest -v
 
 ```mermaid
 flowchart TD
-    entrada["JSON local ou entrada padrão"] --> leitura["app.py: lê o JSON e confere a estrutura"]
-    leitura --> validar["Validação de todas as fichas"]
-    validar --> diagnostico["Total validado ou erro"]
-    leitura --> consulta["Consulta: filtros, deduplicação e ordenação"]
-    consulta --> resumo["Contagem total ou resumo por tipo"]
-    consulta --> pagina["Listagem, com paginação opcional"]
-    pagina --> saida["JSON ou CSV"]
+    subgraph entrada["Entrada local"]
+        arquivo("Catálogo JSON<br/>exemplo.json ou stdin")
+    end
+    subgraph interface["Leitura e opções"]
+        cli("Comando local<br/>app.py · main")
+    end
+    subgraph regras["Regras do catálogo"]
+        validar("Validação integral<br/>app.py · validar_catalogo")
+        consultar("Filtros e deduplicação<br/>app.py · run")
+    end
+    subgraph saidas["Saídas no terminal"]
+        json("Diagnóstico, totais ou lista<br/>app.py · JSON")
+        csv("Exportação de fichas<br/>relatorio_csv.py · escrever_csv")
+    end
+    arquivo -->|fornece dados| cli
+    cli -->|modo validar| validar
+    cli -->|modo consulta| consultar
+    validar -->|informa total validado| json
+    consultar -->|retorna totais ou lista| json
+    consultar -.->|entrega fichas quando solicitado| csv
+
+    classDef dados fill:#DCECFB,stroke:#587B9A,color:#172C42
+    classDef comando fill:#DDF2E6,stroke:#498467,color:#193B2C
+    classDef dominio fill:#FBE8D7,stroke:#A07146,color:#462D1A
+    classDef resultado fill:#F7DFE8,stroke:#9B6280,color:#43243A
+    class arquivo dados
+    class cli comando
+    class validar,consultar dominio
+    class json,csv resultado
+    style entrada fill:#F0F7FD,stroke:#587B9A,color:#172C42,rx:12,ry:12
+    style interface fill:#EFF8F2,stroke:#498467,color:#193B2C,rx:12,ry:12
+    style regras fill:#FFF4E8,stroke:#A07146,color:#462D1A,rx:12,ry:12
+    style saidas fill:#FDF1F5,stroke:#9B6280,color:#43243A,rx:12,ry:12
 ```
 
 O [programa](app.py) lê a entrada sem alterar o arquivo nem consultar a internet.
