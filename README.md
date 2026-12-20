@@ -74,6 +74,11 @@ editá-lo. As opções da linha de comando prevalecem sobre os campos do JSON:
 python app.py exemplo.json --livro Filipenses --tipo comentario --pesquisa Pentecostal --csv
 ```
 
+Para ignorar apenas a pesquisa gravada no JSON, use
+`python app.py exemplo.json --sem-pesquisa`. Os demais filtros continuam
+valendo, e o arquivo não é alterado. Use `--pesquisa TERMO` para buscar por
+outro termo, em vez de combinar as duas opções.
+
 Sem essas opções, o catálogo usa os campos do JSON normalmente. Se ele já
 indica um tipo, use `--todos-os-tipos` para consultar todos nesta execução,
 sem editar o arquivo. Os demais filtros continuam valendo em JSON e CSV.
