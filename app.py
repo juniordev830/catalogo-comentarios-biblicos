@@ -165,7 +165,10 @@ def main():
     tipos = parser.add_mutually_exclusive_group()
     tipos.add_argument("--tipo", help="Filtrar pelo tipo de material, priorizando este valor sobre o JSON")
     tipos.add_argument("--todos-os-tipos", action="store_true", help="Ignorar o filtro tipo do JSON nesta consulta")
-    parser.add_argument("--pesquisa", help="Buscar no título ou na editora, priorizando este termo sobre o JSON")
+    pesquisas = parser.add_mutually_exclusive_group()
+    pesquisas.add_argument("--sem-pesquisa", action="store_true",
+                            help="Ignorar a pesquisa gravada no JSON nesta consulta")
+    pesquisas.add_argument("--pesquisa", help="Buscar no título ou na editora, priorizando este termo sobre o JSON")
     parser.add_argument("--editora", help="Selecionar uma editora pelo nome completo")
     parser.add_argument("--ordenar", choices=("titulo", "editora"),
                         help="Ordenar os resultados por título (padrão) ou por editora")
@@ -189,6 +192,8 @@ def main():
         parser.error("Não combine --contagem com --csv ou --validar.")
     if args.validar and args.ordenar is not None:
         parser.error("Com --validar, não use --ordenar.")
+    if args.validar and args.sem_pesquisa:
+        parser.error("Não combine --validar com --sem-pesquisa.")
     if args.validar and (args.csv or args.todos_os_tipos or args.livro_explicito
                          or any(filtro is not None for filtro in (args.livro, args.tipo, args.pesquisa, args.editora))):
         parser.error("Com --validar, não combine filtros da CLI ou --csv.")
@@ -216,6 +221,8 @@ def main():
             data["tipo"] = None
         if args.pesquisa is not None:
             data["pesquisa"] = args.pesquisa
+        elif args.sem_pesquisa:
+            data.pop("pesquisa", None)
         result = validar_catalogo(data) if args.validar else run(
             data, ordenar=args.ordenar or "titulo", editora=args.editora,
             livro_explicito=args.livro_explicito,
