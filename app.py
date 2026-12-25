@@ -2,7 +2,7 @@
 
 
 from re import search
-from unicodedata import combining, normalize
+from unicodedata import combining, normalize, category, bidirectional
 
 
 def texto(value):
@@ -34,7 +34,11 @@ def url_editora(value):
     except ValueError:
         raise ValueError("Use a URL HTTPS pública da editora.") from None
     if (url.scheme != "https" or not url.hostname or url.username is not None
-            or url.password is not None or any(char.isspace() for char in endereco)):
+            or url.password is not None or any(
+                char.isspace() or category(char) in {"Cc", "Zl", "Zp"}
+                or char in "\u061c\u200e\u200f"
+                or bidirectional(char) in {"LRE","RLE","LRO","RLO","PDF","LRI","RLI","FSI","PDI"}
+                for char in endereco)):
         raise ValueError("Use a URL HTTPS pública da editora.")
     return endereco
 
@@ -131,14 +135,14 @@ def run(data, *, ordenar="titulo", editora=None, livro_explicito=False):
 import argparse
 from collections import Counter
 from contextlib import nullcontext
-from functools import partial
 import sys
+import os
+import stat
 from relatorio_csv import escrever_csv
 import json
-from pathlib import Path
 
 
-def objeto_sem_campos_repetidos(pares, *, exibir_chave=True):
+def objeto_sem_campos_repetidos(pares, *, exibir_chave=False):
     objeto = {}
     for chave, valor in pares:
         if chave in objeto:
@@ -155,8 +159,23 @@ def rejeitar_constante_json(constante):
 MAX_JSON_BYTES = 1_000_000
 
 
+def abrir_entrada(caminho):
+    if caminho == "-":
+        return nullcontext(sys.stdin.buffer)
+    descriptor = os.open(caminho, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0)
+                         | getattr(os, "O_BINARY", 0))
+    try:
+        if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+            raise ValueError("A entrada por caminho deve ser um arquivo regular.")
+        return os.fdopen(descriptor, "rb")
+    except BaseException:
+        os.close(descriptor)
+        raise
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version="Catálogo 0.1.0")
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
     parser.add_argument("--csv", action="store_true", help="Exportar o catálogo de obras por livro em CSV")
     parser.add_argument("--livro", help="Usar este livro bíblico no lugar do campo livro do JSON")
@@ -199,14 +218,14 @@ def main():
         parser.error("Com --validar, não combine filtros da CLI ou --csv.")
 
     try:
-        entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
+        entrada = abrir_entrada(args.entrada)
         with entrada as source:
             raw = source.read(MAX_JSON_BYTES + 1)
         if len(raw) > MAX_JSON_BYTES:
             raise ValueError("JSON excede o limite de 1 MB.")
         data = json.loads(
             raw.decode("utf-8-sig"),
-                object_pairs_hook=partial(objeto_sem_campos_repetidos, exibir_chave=not args.validar),
+                object_pairs_hook=objeto_sem_campos_repetidos,
                 parse_constant=rejeitar_constante_json,
             )
         if not isinstance(data, dict):
@@ -229,10 +248,8 @@ def main():
         )
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
-    except (UnicodeError, OSError) as exc:
-        if args.validar:
-            parser.exit(2, "Não foi possível ler a entrada como UTF-8.\n")
-        parser.exit(2, f"Erro nos dados ou na execução: {exc}\n")
+    except (UnicodeError, OSError):
+        parser.exit(2, "Não foi possível ler a entrada como UTF-8.\n")
     except (KeyError, TypeError, ValueError) as exc:
         parser.exit(2, f"Erro nos dados ou na execução: {exc}\n")
 

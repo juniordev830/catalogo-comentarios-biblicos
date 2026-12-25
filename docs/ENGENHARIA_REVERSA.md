@@ -10,7 +10,7 @@ Busca de comentários e obras de referência por livro. app.py aplica os filtros
 
 ```mermaid
 flowchart TD
-    Input["Arquivo JSON"] --> CLI["app.py · main"]
+    Input["Arquivo JSON"] --> CLI["app.py · abrir_entrada e main"]
     CLI --> Rules["app.py · run"]
     Rules --> Standard["Resultado da análise"]
     Standard --> CSV["relatorio_csv.py"]
@@ -20,7 +20,7 @@ flowchart TD
 
 | Caminho | Papel de leitura | Símbolos selecionados |
 | --- | --- | --- |
-| [app.py](../app.py) | Ponto de leitura para entrada ou composição | `texto`, `textos`, `chave`, `url_editora`, `run`, `objeto_sem_campos_repetidos`, `rejeitar_constante_json`, `main` |
+| [app.py](../app.py) | Ponto de leitura para entrada ou composição | `abrir_entrada`, `texto`, `textos`, `chave`, `url_editora`, `run`, `objeto_sem_campos_repetidos`, `rejeitar_constante_json`, `main` |
 | [relatorio_csv.py](../relatorio_csv.py) | Implementação | `celula`, `linhas`, `escrever_csv` |
 
 ## Roteiro de estudo e desenvolvimento

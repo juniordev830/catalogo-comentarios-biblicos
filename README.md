@@ -2,7 +2,7 @@
 
 **Navegação** · [Rodar](#rodar) · [Uso](#uso) · [Fontes e exemplos](#fontes-e-exemplos) · [Código e estudo](docs/ENGENHARIA_REVERSA.md)
 
-Encontre edições e obras de referência por livro bíblico e tipo de material.
+Versão local 0.1.0, sem dependências externas. Encontre edições e obras de referência por livro bíblico e tipo de material.
 
 ## Rodar
 
@@ -18,7 +18,7 @@ python -m unittest -v
 ```mermaid
 flowchart TD
     subgraph entrada["Entrada local"]
-        arquivo("Catálogo JSON<br/>exemplo.json ou stdin")
+        arquivo("Arquivo regular limitado a 1 MB<br/>ou stdin explícito")
     end
     subgraph interface["Leitura e opções"]
         cli("Comando local<br/>app.py · main")
@@ -173,3 +173,32 @@ com a lista `obras`. Em caso de sucesso, imprime apenas `obras_validadas`, sem
 mostrar as fichas. Em caso de erro, informa a posição da primeira ficha inválida
 e o campo, quando aplicável, sem imprimir seu valor. A validação não altera o
 arquivo nem consulta as URLs e não se combina com filtros da CLI, `--ordenar` ou `--csv`.
+
+## Segurança e distribuição local
+
+A leitura por caminho exige descritor de arquivo regular; links para arquivos
+regulares são aceitos. Em POSIX, um FIFO é recusado sem aguardar escritor.
+Use `-` explicitamente se a entrada vier de um pipeline. O limite de 1 MB
+vale em ambas as entradas. Erros de leitura e de chaves JSON repetidas não
+expõem caminhos ou chaves; URLs não são visitadas e controles de terminal ou
+direcionamento explícito não são permitidos nelas. O CSV protege células com
+prefixos de fórmula; nenhuma planilha externa foi testada. Use o catálogo a
+partir de uma cópia estável: não há snapshot transacional se outro programa
+alterar o arquivo durante a leitura.
+
+```bash
+python app.py --version
+python -m unittest discover -v
+python tools/package_release.py catalogo-0.1.0.zip
+```
+
+O ZIP é um pacote privado de validação, com lista explícita de fontes,
+testes, exemplo bibliográfico e SHA256SUMS, sem dependências ou arquivos
+pessoais. O teste compara dois ZIPs da mesma revisão, extrai e executa
+validação, contagem, resumo e CSV, sem modificar o exemplo. Para retornar,
+extraia a versão anterior em outro diretório: não há estado a migrar.
+O repositório não declara licença autoral. O exemplo contém somente
+metadados bibliográficos e links, não o conteúdo dos comentários ou Bíblias.
+Nenhum direito de redistribuição comercial é presumido; mantenha o pacote
+privado até definição do proprietário. O catálogo não certifica a cobertura
+editorial, aquisição ou disponibilidade das obras.
