@@ -24,3 +24,9 @@ jobs:
         run: python -m unittest discover -v
       - name: Executar exemplo
         run: python app.py exemplo.json
+      - name: Verificar pacote extraído
+        run: |
+          python tools/package_release.py "$RUNNER_TEMP/catalogo.zip"
+          python -m zipfile -t "$RUNNER_TEMP/catalogo.zip"
+          python -m zipfile -e "$RUNNER_TEMP/catalogo.zip" "$RUNNER_TEMP/catalogo"
+          (cd "$RUNNER_TEMP/catalogo" && sha256sum -c SHA256SUMS && python -m unittest discover -q)
